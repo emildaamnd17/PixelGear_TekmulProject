@@ -8,7 +8,6 @@
     />
     <title>PixelGear</title>
     <meta
-      name="claude:search"
       content="PixelGear adalah dashboard satu layar berwarna biru dan putih berbentuk kota 3D isometrik. Pengunjung menyentuh balok kategori aksesori komputer agar menyala, lalu mengkliknya untuk membuka tautan kategori."
     />
     <link
@@ -66,13 +65,13 @@
 
       .brand b {
         display: block;
-        font-size: 28px;
+        font-size: 40px;
         line-height: 1.2;
         letter-spacing: 0.08em;
       }
 
       .brand span {
-        font-size: 13px;
+        font-size: 19px;
         color: #ffffffb3;
       }
 
@@ -277,12 +276,12 @@
     ></svg>
 
     <script>
-      // ISI LINK KALIAN DI SINI (contoh: 'https://alamat-situs.com')
+      // daftar link
       const LINK = {
         Katalog: "index.html",
-        Mouse: "index.html#produk/forma",
-        Headset: "index.html#produk/orbit",
-        Mousepad: "index.html#produk/halo",
+        Mouse: "index.html#produk/orbit",
+        Headset: "index.html#produk/halo",
+        Keyboard: "index.html#produk/forma",
       };
 
       const city = document.getElementById("city");
@@ -333,7 +332,7 @@
         [[-30, -215, 90, -190, 70, -65, -50, -80], 110, "Katalog"],
         [[90, -190, 190, -150, 165, -25, 70, -65], 85, "Mouse"],
         [[-170, -95, -50, -80, -60, 35, -185, 15], 80, "Headset"],
-        [[-60, 35, 55, 45, 45, 170, -70, 180], 85, "Mousepad"],
+        [[-60, 35, 55, 45, 45, 170, -70, 180], 85, "Keyboard"],
         [[-135, -195, -30, -215, -50, -80, -170, -95], 70],
         [[-50, -80, 70, -65, 55, 45, -60, 35], 50],
         [[70, -65, 165, -25, 150, 65, 55, 45], 68],
@@ -471,7 +470,7 @@
         Katalog: [-49, "Jelajahi semua", "aksesori komputer."],
         Mouse: [-58, "Ringan, nirkabel,", "atau ergonomis."],
         Headset: [32, "Dengar langkah lawan", "dan suara tim."],
-        Mousepad: [-17, "Alas luas dan halus", "untuk meja kalian."],
+        Keyboard: [-17, "Ketikan cepat dan presisi", "untuk meja kalian."],
       };
 
       // tampilkan label hanya untuk balok yang sedang di-hover/fokus
@@ -544,7 +543,7 @@
         Katalog: [523.25, 659.25],
         Mouse: [587.33, 783.99],
         Headset: [493.88, 739.99],
-        Mousepad: [659.25, 880],
+        Keyboard: [659.25, 880],
       };
 
       function getAudioContext() {
