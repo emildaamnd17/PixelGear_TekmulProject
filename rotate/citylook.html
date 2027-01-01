@@ -1,0 +1,675 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>PixelGear</title>
+    <meta
+      name="claude:search"
+      content="PixelGear adalah dashboard satu layar berwarna biru dan putih berbentuk kota 3D isometrik. Pengunjung menyentuh balok kategori aksesori komputer agar menyala, lalu mengkliknya untuk membuka tautan kategori."
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: dark;
+        box-sizing: border-box;
+        padding: env(safe-area-inset-top, 0) 0 env(safe-area-inset-bottom, 0);
+      }
+
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        background: linear-gradient(#003380, #002258 55%, #000d24);
+        color: #fff;
+        font:
+          12px/1.5 Manrope,
+          system-ui,
+          sans-serif;
+      }
+
+      #city {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        touch-action: none;
+        cursor: grab;
+        user-select: none;
+      }
+
+      #city.spin {
+        cursor: grabbing;
+      }
+
+      .brand {
+        position: absolute;
+        top: calc(18px + env(safe-area-inset-top, 0px));
+        left: 22px;
+        z-index: 1;
+        pointer-events: none;
+      }
+
+      .brand b {
+        display: block;
+        font-size: 28px;
+        line-height: 1.2;
+        letter-spacing: 0.08em;
+      }
+
+      .brand span {
+        font-size: 13px;
+        color: #ffffffb3;
+      }
+
+      button {
+        font: inherit;
+        color: #fff;
+        background: none;
+        border: 1px solid #ffffff55;
+        border-radius: 20px;
+        padding: 3px 12px;
+        cursor: pointer;
+      }
+
+      #snd {
+        position: absolute;
+        top: calc(12px + env(safe-area-inset-top, 0px));
+        right: 20px;
+      }
+
+      #city polygon {
+        fill: #021c4c;
+        stroke: #6f95d833;
+      }
+
+      #city line {
+        stroke: #6f95d81c;
+      }
+
+      .b {
+        cursor: pointer;
+        outline: none;
+        transition: transform 0.5s ease-in-out;
+      }
+
+      .b polygon {
+        stroke: #fff !important;
+        stroke-width: 1.2;
+        transition: fill 0.35s;
+      }
+
+      .b .t {
+        fill: #022a66;
+      }
+
+      .b .l {
+        fill: #0a3272;
+      }
+
+      .b .r {
+        fill: #12438f;
+      }
+
+      .b line {
+        stroke: #a9c6ff55 !important;
+      }
+
+      .b.on {
+        transform: translateY(-8px);
+      }
+
+      @keyframes pop {
+        75% {
+          transform: translateY(-18px);
+        }
+        100% {
+          transform: translateY(-13px);
+        }
+      }
+
+      #city .b .t {
+        fill: #011740;
+      }
+
+      #city .b:hover .t,
+      #city .b:focus-visible .t {
+        fill: #17448a;
+      }
+
+      #city .b:hover .l,
+      #city .b:focus-visible .l {
+        fill: #1c4f9e;
+      }
+
+      #city .b:hover .r,
+      #city .b:focus-visible .r {
+        fill: #265fb2;
+      }
+
+      .lb {
+        cursor: pointer;
+        pointer-events: none;
+      }
+
+      .lb text {
+        fill: #ffffff99;
+        font-size: 11px;
+        animation: teks 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both;
+      }
+
+      .lb text:nth-of-type(2) {
+        animation-delay: 0.36s;
+      }
+
+      .lb text:nth-of-type(3) {
+        animation-delay: 0.42s;
+      }
+
+      .lb .h {
+        fill: #fff;
+        font-size: 13.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+      }
+
+      .lb path {
+        fill: none;
+        stroke: #ffffff77;
+        stroke-dasharray: 1;
+        animation: garis 0.45s cubic-bezier(0.65, 0, 0.35, 1) 0.05s both;
+      }
+
+      .lb circle {
+        fill: #fff;
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: titik 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+
+      .lb.out {
+        animation: hilang 0.25s ease-in both;
+      }
+
+      @keyframes garis {
+        from {
+          stroke-dashoffset: 1;
+        }
+        to {
+          stroke-dashoffset: 0;
+        }
+      }
+
+      @keyframes titik {
+        from {
+          opacity: 0;
+          transform: scale(0);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+
+      @keyframes teks {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      @keyframes hilang {
+        to {
+          opacity: 0;
+          transform: translateY(-4px);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .lb *,
+        .lb.out {
+          animation-duration: 0.01s !important;
+          animation-delay: 0s !important;
+        }
+      }
+
+      #city g:not(.b):not(.lb) polygon {
+        stroke: #6f95d866;
+      }
+
+      #city g:not(.b) .l {
+        fill: #042254;
+      }
+
+      #city g:not(.b) .r {
+        fill: #072b68;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="brand">
+      <b>PIXELGEAR</b>
+      <span>Upgrade Your Setup, Pixel by Pixel</span>
+    </div>
+    <svg
+      id="city"
+      viewBox="0 0 906 593"
+      role="group"
+      aria-label="Kota 3D PixelGear"
+    ></svg>
+
+    <script>
+      // ISI LINK KALIAN DI SINI (contoh: 'https://alamat-situs.com')
+      const LINK = {
+        Katalog: "index.html",
+        Mouse: "index.html#produk/forma",
+        Headset: "index.html#produk/orbit",
+        Mousepad: "index.html#produk/halo",
+      };
+
+      const city = document.getElementById("city");
+      const NS = "http://www.w3.org/2000/svg";
+      const CX = 453;
+      const CY = 357;
+      const K = 0.6;
+
+      // petak yang saling berbagi sisi (x,z), lalu disusutkan agar celahnya sama rata
+      const GAP = 8;
+
+      // garis luar sebuah sisi: titik, arah tegak lurus ke luar
+      function edges(q) {
+        const mx = q.reduce((t, p) => t + p[0], 0) / q.length;
+        const mz = q.reduce((t, p) => t + p[1], 0) / q.length;
+
+        return q.map((p, i) => {
+          const n = q[(i + 1) % q.length];
+          let x = n[1] - p[1];
+          let z = p[0] - n[0];
+          const l = Math.hypot(x, z);
+          x /= l;
+          z /= l;
+
+          if (x * ((p[0] + n[0]) / 2 - mx) + z * ((p[1] + n[1]) / 2 - mz) < 0) {
+            x = -x;
+            z = -z;
+          }
+
+          return { p, x, z };
+        });
+      }
+
+      function inset(q, d) {
+        const e = edges(q);
+
+        return e.map((b, i) => {
+          const a = e[(i + e.length - 1) % e.length];
+          const c = a.x * a.p[0] + a.z * a.p[1] - d;
+          const g = b.x * b.p[0] + b.z * b.p[1] - d;
+          const det = a.x * b.z - a.z * b.x;
+
+          return [(c * b.z - a.z * g) / det, (a.x * g - c * b.x) / det];
+        });
+      }
+
+      const blocks = [
+        [[-30, -215, 90, -190, 70, -65, -50, -80], 110, "Katalog"],
+        [[90, -190, 190, -150, 165, -25, 70, -65], 85, "Mouse"],
+        [[-170, -95, -50, -80, -60, 35, -185, 15], 80, "Headset"],
+        [[-60, 35, 55, 45, 45, 170, -70, 180], 85, "Mousepad"],
+        [[-135, -195, -30, -215, -50, -80, -170, -95], 70],
+        [[-50, -80, 70, -65, 55, 45, -60, 35], 50],
+        [[70, -65, 165, -25, 150, 65, 55, 45], 68],
+        [[-185, 15, -60, 35, -70, 180, -180, 165], 62],
+        [[55, 45, 150, 65, 165, 185, 45, 170], 68],
+      ]
+        .map(([c, h, key]) => ({
+          key,
+          h: h * 0.9,
+          pts: inset(
+            [0, 2, 4, 6].map((i) => [c[i] * 0.9, c[i + 1] * 0.9]),
+            GAP / 2,
+          ),
+        }))
+        .map(({ pts, h, key }) => {
+          const ext = 0;
+          const el = document.createElementNS(NS, "g");
+
+          if (key) {
+            el.setAttribute("class", "b");
+            el.dataset.k = key;
+            el.setAttribute("tabindex", "0");
+            el.setAttribute("role", "button");
+            el.setAttribute("aria-label", key);
+          }
+
+          city.appendChild(el);
+          return { pts, h, ext, key, el };
+        });
+
+      const poly = (c, p) => `<polygon class="${c}" points="${p.join(" ")}"/>`;
+      let angle = 0.55;
+
+      // apakah petak a berada di belakang petak b
+      function behind(a, b) {
+        for (const [q, r, arah] of [
+          [a, b, 1],
+          [b, a, -1],
+        ]) {
+          for (const e of edges(q)) {
+            if (
+              r.every(
+                (p) => (p[0] - e.p[0]) * e.x + (p[1] - e.p[1]) * e.z > -0.01,
+              )
+            ) {
+              return e.z * arah > 0;
+            }
+          }
+        }
+        return false;
+      }
+
+      function draw() {
+        const co = Math.cos(angle);
+        const si = Math.sin(angle);
+
+        for (const o of blocks) {
+          const q = o.pts.map(([x, z]) => [x * co - z * si, x * si + z * co]);
+          const mx = q.reduce((t, p) => t + p[0], 0) / q.length;
+          const mz = q.reduce((t, p) => t + p[1], 0) / q.length;
+          const at = ([x, z], y) => [
+            +(CX + x).toFixed(1),
+            +(CY + z * K - y).toFixed(1),
+          ];
+          let html = "";
+
+          q.forEach((p, i) => {
+            const n = q[(i + 1) % q.length];
+            let nx = n[1] - p[1];
+            let nz = p[0] - n[0];
+
+            if (
+              nx * ((p[0] + n[0]) / 2 - mx) + nz * ((p[1] + n[1]) / 2 - mz) <
+              0
+            ) {
+              nx = -nx;
+              nz = -nz;
+            }
+
+            if (nz <= 0) return;
+
+            html += poly(nx < 0 ? "l" : "r", [
+              at(p, o.h),
+              at(n, o.h),
+              at(n, -o.ext),
+              at(p, -o.ext),
+            ]);
+
+            for (let y = o.h - 9; y > -o.ext; y -= 9) {
+              const u = at(p, y);
+              const v = at(n, y);
+              html += `<line x1="${u[0]}" y1="${u[1]}" x2="${v[0]}" y2="${v[1]}"/>`;
+            }
+          });
+
+          o.el.innerHTML =
+            html +
+            poly(
+              "t",
+              q.map((p) => at(p, o.h)),
+            );
+          o.q = q;
+          o.anchor = at([mx, mz], o.h);
+        }
+
+        // gambar dari gedung terjauh ke terdekat
+        // urutan hanya perlu dibandingkan kalau dua balok bertumpuk secara horizontal di layar
+        const rentang = (q) => [
+          Math.min(...q.map((p) => p[0])),
+          Math.max(...q.map((p) => p[0])),
+        ];
+        const tumpuk = (a, b) => {
+          const [a0, a1] = rentang(a);
+          const [b0, b1] = rentang(b);
+          return Math.min(a1, b1) - Math.max(a0, b0) > 0.5;
+        };
+
+        const done = new Set();
+        const visit = (o) => {
+          if (done.has(o)) return;
+          done.add(o);
+          blocks.forEach((p) => {
+            if (p !== o && tumpuk(p.q, o.q) && behind(p.q, o.q)) visit(p);
+          });
+          city.appendChild(o.el);
+        };
+
+        blocks.forEach(visit);
+      }
+
+      draw();
+
+      let label = null;
+      const INFO = {
+        Katalog: [-49, "Jelajahi semua", "aksesori komputer."],
+        Mouse: [-58, "Ringan, nirkabel,", "atau ergonomis."],
+        Headset: [32, "Dengar langkah lawan", "dan suara tim."],
+        Mousepad: [-17, "Alas luas dan halus", "untuk meja kalian."],
+      };
+
+      // tampilkan label hanya untuk balok yang sedang di-hover/fokus
+      function show(g) {
+        const list = blocks
+          .filter((o) => o.el === g)
+          .map((o) => ({
+            k: o.key,
+            ax: o.anchor[0],
+            ay: o.anchor[1] - (o.el.classList.contains("on") ? 8 : 0),
+          }))
+          .sort((a, b) => a.ay - b.ay);
+
+        const next = { kiri: 90, kanan: 90 };
+        let html = "";
+
+        for (const { k, ax, ay } of list) {
+          const left = ax < CX;
+          const side = left ? "kiri" : "kanan";
+          const x = left ? 185 : 710;
+          const y = Math.max(next[side], ay - 50);
+          const ly = y + 59;
+          const [, t1, t2] = INFO[k];
+          next[side] = y + 85;
+
+          html +=
+            `<g text-anchor="${left ? "end" : "start"}">` +
+            `<text class="h" x="${x}" y="${y}">${k}</text>` +
+            `<text x="${x}" y="${y + 22}">${t1}</text>` +
+            `<text x="${x}" y="${y + 40}">${t2}</text>` +
+            `<path pathLength="1" data-x="${x}" data-y="${ly}" data-ax="${ax}" data-ay="${ay}" data-s="${left ? -1 : 1}"/>` +
+            `<circle cx="${ax}" cy="${ay}" r="3"/>` +
+            `</g>`;
+        }
+
+        label = document.createElementNS(NS, "g");
+        label.setAttribute("class", "lb");
+        label.innerHTML = html;
+        city.appendChild(label);
+
+        // panjang garis bawah mengikuti baris teks terpanjang
+        for (const g of label.children) {
+          const w = Math.max(
+            ...[...g.querySelectorAll("text")].map((t) =>
+              t.getComputedTextLength(),
+            ),
+          );
+          const p = g.querySelector("path");
+          const { x, y, ax, ay, s } = p.dataset;
+          p.setAttribute("d", `M${ax} ${ay}L${x} ${y}h${s * w}`);
+        }
+      }
+
+      function clear() {
+        if (label) {
+          const lama = label;
+          label = null;
+          lama.classList.add("out");
+          setTimeout(() => lama.remove(), 250);
+        }
+        city.querySelectorAll(".on").forEach((x) => x.classList.remove("on"));
+      }
+
+      let drag = null;
+      let moved = false;
+      let on = true;
+      let ac;
+
+      const PIXEL_NOTES = {
+        Katalog: [523.25, 659.25],
+        Mouse: [587.33, 783.99],
+        Headset: [493.88, 739.99],
+        Mousepad: [659.25, 880],
+      };
+
+      function getAudioContext() {
+        ac = ac || new AudioContext();
+        if (ac.state === "suspended") {
+          ac.resume().catch(() => {});
+        }
+        return ac;
+      }
+
+      // mainkan urutan nada kotak 8-bit terputus-putus
+      function playPixelSteps(
+        notes,
+        { type = "square", step = 0.036, gain = 0.05 } = {},
+      ) {
+        if (!on) return;
+        const ctx = getAudioContext();
+        const t = ctx.currentTime;
+
+        notes.forEach((freq, i) => {
+          const o = ctx.createOscillator();
+          const g = ctx.createGain();
+          const start = t + i * step;
+          const end = start + step * 0.85;
+
+          o.type = type;
+          o.frequency.setValueAtTime(freq, start);
+
+          g.gain.setValueAtTime(0.0001, start);
+          g.gain.setValueAtTime(gain, start + 0.004);
+          g.gain.exponentialRampToValueAtTime(0.0001, end);
+
+          o.connect(g).connect(ctx.destination);
+          o.start(start);
+          o.stop(end + 0.01);
+        });
+      }
+
+      function pixelHover(key) {
+        const notes = PIXEL_NOTES[key] || [523.25, 659.25];
+        playPixelSteps(notes, { type: "square", step: 0.03, gain: 0.038 });
+      }
+
+      function pixelClick(key) {
+        const base = PIXEL_NOTES[key]?.[0] || 523.25;
+        playPixelSteps([base, base * 1.25, base * 1.5, base * 2], {
+          type: "square",
+          step: 0.042,
+          gain: 0.075,
+        });
+      }
+
+      const hit = (e) => e.target.closest(".b");
+
+      function enter(g) {
+        if ((drag && moved) || g.classList.contains("on")) return;
+        clear();
+        g.classList.add("on");
+        pixelHover(g.dataset.k);
+        show(g);
+      }
+
+      for (const ev of ["pointerover", "focusin"]) {
+        city.addEventListener(ev, (e) => {
+          const g = hit(e);
+          if (g) enter(g);
+        });
+      }
+
+      for (const ev of ["pointerout", "focusout"]) {
+        city.addEventListener(ev, (e) => {
+          const g = hit(e);
+          if (g && !g.contains(e.relatedTarget)) clear();
+        });
+      }
+
+      city.addEventListener("pointerdown", (e) => {
+        drag = { x: e.clientX, a: angle };
+        moved = false;
+      });
+
+      addEventListener("pointermove", (e) => {
+        if (!drag) return;
+        const d = e.clientX - drag.x;
+
+        if (!moved && Math.abs(d) < 5) return;
+        if (!moved) {
+          moved = true;
+          clear();
+          city.classList.add("spin");
+        }
+
+        angle = drag.a + d * 0.008;
+        draw();
+      });
+
+      for (const ev of ["pointerup", "pointercancel"]) {
+        addEventListener(ev, () => {
+          drag = null;
+          city.classList.remove("spin");
+        });
+      }
+
+      function go(k) {
+        pixelClick(k);
+        if (LINK[k]) window.location.assign(LINK[k]);
+      }
+
+      city.addEventListener("click", (e) => {
+        const g = hit(e);
+        if (g && !moved) go(g.dataset.k);
+      });
+
+      city.addEventListener("keydown", (e) => {
+        const g = hit(e);
+        if (g && (e.key === "Enter" || e.key === " ")) {
+          e.preventDefault();
+          go(g.dataset.k);
+        }
+        if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+          clear();
+          angle += e.key === "ArrowLeft" ? -0.15 : 0.15;
+          draw();
+        }
+      });
+    </script>
+  </body>
+</html>

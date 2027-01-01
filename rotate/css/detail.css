@@ -1,0 +1,44 @@
+/* Tampilan bersama untuk keyboard, mouse, dan headset */
+.back { display: inline-block; margin: 20px 0; font-size: 14px; font-weight: 600; }
+.detail {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: min(8vw, 110px);
+  align-items: center;
+  padding: clamp(18px, 4vw, 65px) 0 0 1.8%;
+}
+.hero, .card { background: var(--panel); overflow: hidden; isolation: isolate; }
+.hero { position: relative; aspect-ratio: 1; border-radius: 5%; }
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 86% 17% 4%;
+  background: radial-gradient(ellipse, #112a4973, transparent 70%);
+  filter: blur(6px);
+}
+.putar { touch-action: pan-y; }
+.putar img { object-fit: contain; user-select: none; }
+.hero img { position: absolute; width: 88%; height: 78%; top: 6%; left: 6%; }
+article { min-width: 0; }
+article h1 { font-size: clamp(40px, 5.45vw, 76px); margin-bottom: 12px; overflow-wrap: anywhere; }
+strong.harga { font-size: clamp(20px, 2vw, 30px); color: var(--biru); }
+article p { margin: 16px 0 24px; line-height: 1.65; max-width: 48ch; font-size: clamp(14px,1.3vw,18px); }
+dl { border-block: 1px solid var(--garis); display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; padding: 16px 0; margin-bottom: 14px; }
+dt { font-size: 13px; }
+dd { font-weight: 650; font-size: clamp(14px,1.35vw,18px); }
+.baris { display: flex; justify-content: space-between; align-items: center; min-height: 34px; }
+#geser { display: flex; gap: 5px; }
+#geser button { width: 34px; height: 34px; font-size: 20px; border-radius: 50%; }
+#geser button:hover { color: white; background: var(--biru); }
+.cards { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: clamp(12px,2vw,28px); margin-top: 7px; }
+.card { padding: 7px 9px; font-size: clamp(13px,1.18vw,17px); }
+.card img { margin: 0 auto 6px; width: 95%; height: clamp(95px,10.7vw,154px); }
+.card b { display: block; line-height: 1.25; letter-spacing: -.03em; }
+.card .harga { display: block; font-size: .86em; color: #455468; }
+@media (max-width: 740px) {
+  .detail { grid-template-columns: 1fr; padding: 0; gap: 24px; }
+  .hero { aspect-ratio: 1.25; max-height: 420px; width: 100%; }
+  article h1 { font-size: 36px; margin-bottom: 6px; }
+  article p { margin: 10px 0 16px; }
+  .card img { height: 26vw; }
+}

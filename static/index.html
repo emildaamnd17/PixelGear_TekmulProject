@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PixelGear | Katalog</title>
+    <link rel="icon" href="assets/logo.svg" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/detail.css" />
+    <link rel="stylesheet" href="css/animasi.css" />
+    <script defer src="js/data/keyboard.js"></script>
+    <script defer src="js/data/mouse.js"></script>
+    <script defer src="js/data/headset.js"></script>
+    <script defer src="js/produk.js"></script>
+    <script defer src="js/katalog.js"></script>
+    <script defer src="js/rotasi.js"></script>
+    <script defer src="js/rekomendasi.js"></script>
+    <script defer src="js/navigasi.js"></script>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="statis.html"
+        ><img src="assets/logo.svg" alt="" />PixelGear</a
+      >
+      <nav aria-label="Menu utama">
+        <a href="statis.html">Beranda</a>
+        <a href="#katalog">Katalog</a>
+        <a id="menuProduk" href="#produk/forma">Produk</a>
+      </nav>
+    </header>
+    <main>
+      <section id="beranda" hidden>
+        <div>
+          <small>PIXELGEAR</small>
+          <h1>Lengkapi setup kamu.</h1>
+          <p>
+            Temukan keyboard, mouse, dan headset untuk bekerja maupun bermain.
+          </p>
+          <a class="cta" href="#katalog">Jelajahi katalog <span>→</span></a>
+        </div>
+        <img
+          src="assets/katalog/setup.webp"
+          alt="Meja gaming dengan pencahayaan biru"
+        />
+      </section>
+      <section id="katalog">
+        <div class="heading">
+          <h1>Jelajahi setup</h1>
+          <p>Klik tanda <b>+</b> untuk melihat produk.</p>
+        </div>
+        <div class="kategori" aria-label="Pilih kategori">
+          <a href="#produk/forma">Keyboard</a>
+          <a href="#produk/orbit">Mouse</a>
+          <a href="#produk/halo">Headset</a>
+        </div>
+        <!-- Posisi tombol dalam persen di js/katalog.js -->
+        <div class="grid">
+          <div class="scene" id="setup">
+            <img src="assets/katalog/setup.webp" alt="Setup gaming lengkap" />
+          </div>
+          <div class="scene" id="kerja">
+            <img
+              src="assets/katalog/kerja.webp"
+              alt="Keyboard dan mouse putih"
+            />
+          </div>
+          <div class="scene" id="audio">
+            <img
+              src="assets/katalog/audio.webp"
+              alt="Headset hitam dan keyboard"
+            />
+          </div>
+        </div>
+        <aside id="popup" role="dialog" aria-labelledby="namaPopup" hidden>
+          <button class="close" aria-label="Tutup">×</button>
+          <div class="thumb"><img alt="" /></div>
+          <div>
+            <small></small>
+            <h2 id="namaPopup"></h2>
+            <span class="harga"></span>
+          </div>
+          <a class="cta">Lihat detail <span>→</span></a>
+        </aside>
+      </section>
+      <section id="produk" hidden>
+        <a class="back" href="#katalog">← &nbsp; Kembali ke katalog</a>
+        <div class="detail">
+          <div class="hero putar"><img alt="" /></div>
+          <article>
+            <h1></h1>
+            <strong class="harga"></strong>
+            <p></p>
+            <dl></dl>
+            <div class="baris">
+              <h2>Produk lainnya</h2>
+              <div id="geser">
+                <button aria-label="Produk sebelumnya">←</button
+                ><button aria-label="Produk berikutnya">→</button>
+              </div>
+            </div>
+            <div class="cards" aria-live="polite"></div>
+          </article>
+        </div>
+      </section>
+    </main>
+    <template id="kartu">
+      <a class="card putar">
+        <img alt="" />
+        <b></b>
+        <span class="harga"></span>
+      </a>
+    </template>
+  </body>
+</html>

@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>PixelGear</title>
+    <link rel="icon" href="assets/logo.svg" />
+    <meta
+      name="claude:search"
+      content="PixelGear adalah dashboard satu layar berwarna biru dan putih berbentuk kota 3D isometrik. Pengunjung menyorot balok kategori aksesori komputer agar menyala, lalu mengkliknya untuk membuka tautan kategori."
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: dark;
+        box-sizing: border-box;
+        padding: env(safe-area-inset-top, 0) 0 env(safe-area-inset-bottom, 0);
+      }
+
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        background: linear-gradient(#003380, #002258 55%, #000d24);
+        color: #fff;
+        font:
+          12px/1.5 Manrope,
+          system-ui,
+          sans-serif;
+      }
+
+      #city {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        user-select: none;
+      }
+
+      .brand {
+        position: absolute;
+        top: calc(18px + env(safe-area-inset-top, 0px));
+        left: 22px;
+        z-index: 1;
+        pointer-events: none;
+      }
+
+      .brand b {
+        display: block;
+        font-size: 28px;
+        line-height: 1.2;
+        letter-spacing: 0.08em;
+      }
+
+      .brand span {
+        font-size: 13px;
+        color: #ffffffb3;
+      }
+
+      button {
+        font: inherit;
+        color: #fff;
+        background: none;
+        border: 1px solid #ffffff55;
+        border-radius: 20px;
+        padding: 3px 12px;
+        cursor: pointer;
+      }
+
+      #snd {
+        position: absolute;
+        top: calc(12px + env(safe-area-inset-top, 0px));
+        right: 20px;
+      }
+
+      #city polygon {
+        fill: #021c4c;
+        stroke: #6f95d833;
+      }
+
+      #city line {
+        stroke: #6f95d81c;
+      }
+
+      .b {
+        cursor: pointer;
+        outline: none;
+        transition: transform 0.5s ease-in-out;
+      }
+
+      .b polygon {
+        stroke: #fff !important;
+        stroke-width: 1.2;
+        transition: fill 0.35s;
+      }
+
+      .b .t {
+        fill: #022a66;
+      }
+
+      .b .l {
+        fill: #0a3272;
+      }
+
+      .b .r {
+        fill: #12438f;
+      }
+
+      .b line {
+        stroke: #a9c6ff55 !important;
+      }
+
+      .b.on {
+        transform: translateY(-8px);
+      }
+
+      @keyframes pop {
+        75% {
+          transform: translateY(-18px);
+        }
+        100% {
+          transform: translateY(-13px);
+        }
+      }
+
+      #city .b .t {
+        fill: #011740;
+      }
+
+      #city .b:hover .t,
+      #city .b:focus-visible .t {
+        fill: #17448a;
+      }
+
+      #city .b:hover .l,
+      #city .b:focus-visible .l {
+        fill: #1c4f9e;
+      }
+
+      #city .b:hover .r,
+      #city .b:focus-visible .r {
+        fill: #265fb2;
+      }
+
+      .lb {
+        cursor: pointer;
+        pointer-events: none;
+      }
+
+      .lb text {
+        fill: #ffffff99;
+        font-size: 11px;
+        animation: teks 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both;
+      }
+
+      .lb text:nth-of-type(2) {
+        animation-delay: 0.36s;
+      }
+
+      .lb text:nth-of-type(3) {
+        animation-delay: 0.42s;
+      }
+
+      .lb .h {
+        fill: #fff;
+        font-size: 13.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+      }
+
+      .lb path {
+        fill: none;
+        stroke: #ffffff77;
+        stroke-dasharray: 1;
+        animation: garis 0.45s cubic-bezier(0.65, 0, 0.35, 1) 0.05s both;
+      }
+
+      .lb circle {
+        fill: #fff;
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: titik 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+
+      .lb.out {
+        animation: hilang 0.25s ease-in both;
+      }
+
+      @keyframes garis {
+        from {
+          stroke-dashoffset: 1;
+        }
+        to {
+          stroke-dashoffset: 0;
+        }
+      }
+
+      @keyframes titik {
+        from {
+          opacity: 0;
+          transform: scale(0);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+
+      @keyframes teks {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      @keyframes hilang {
+        to {
+          opacity: 0;
+          transform: translateY(-4px);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .lb *,
+        .lb.out {
+          animation-duration: 0.01s !important;
+          animation-delay: 0s !important;
+        }
+      }
+
+      #city g:not(.b):not(.lb) polygon {
+        stroke: #6f95d866;
+      }
+
+      #city g:not(.b) .l {
+        fill: #042254;
+      }
+
+      #city g:not(.b) .r {
+        fill: #072b68;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="brand">
+      <b>PIXELGEAR</b>
+      <span>Upgrade Your Setup, Pixel by Pixel</span>
+    </div>
+    <svg
+      id="city"
+      viewBox="0 0 906 593"
+      role="group"
+      aria-label="Kota 3D PixelGear"
+    ></svg>
+
+    <script>
+      // ISI LINK KALIAN DI SINI (contoh: 'https://alamat-situs.com')
+      const LINK = {
+        Katalog: "index.html",
+        Mouse: "index.html#produk/forma",
+        Headset: "index.html#produk/orbit",
+        Mousepad: "index.html#produk/halo",
+      };
+
+      const city = document.getElementById("city");
+      const NS = "http://www.w3.org/2000/svg";
+      const CX = 453;
+
+      // [nama, tinggi, 4 titik atap di layar], urut dari yang paling belakang
+      const blocks = [
+        [
+          "",
+          63,
+          [
+            [441.9, 168.9],
+            [524.4, 187.6],
+            [451.7, 239.7],
+            [373.6, 202.3],
+          ],
+        ],
+        [
+          "Katalog",
+          99,
+          [
+            [531.5, 154],
+            [605.9, 196.1],
+            [536.8, 244.5],
+            [458, 206.7],
+          ],
+        ],
+        [
+          "Mouse",
+          76.5,
+          [
+            [611.2, 222.3],
+            [664.1, 264.9],
+            [591.8, 311.8],
+            [542.4, 270.5],
+          ],
+        ],
+        [
+          "Headset",
+          72,
+          [
+            [367.8, 196.6],
+            [446.8, 234.5],
+            [389.8, 280.7],
+            [309.6, 239.4],
+          ],
+        ],
+        [
+          "",
+          45,
+          [
+            [453, 264.5],
+            [531.6, 302.2],
+            [473.3, 345],
+            [396.1, 310.7],
+          ],
+        ],
+        [
+          "",
+          55.8,
+          [
+            [305.1, 259.6],
+            [385.1, 300.8],
+            [313.8, 360.8],
+            [242.4, 325.8],
+          ],
+        ],
+        [
+          "Mousepad",
+          76.5,
+          [
+            [391.4, 283.1],
+            [468.5, 317.3],
+            [406.3, 368.4],
+            [320.6, 342.7],
+          ],
+        ],
+        [
+          "",
+          61.2,
+          [
+            [537.1, 289.6],
+            [586.3, 330.7],
+            [537.2, 364.6],
+            [479.5, 331.8],
+          ],
+        ],
+        [
+          "",
+          61.2,
+          [
+            [474.6, 335.7],
+            [532.7, 368.6],
+            [491.1, 423.7],
+            [413, 386.3],
+          ],
+        ],
+      ].map(([key, h, top]) => {
+        const el = document.createElementNS(NS, "g");
+
+        if (key) {
+          el.setAttribute("class", "b");
+          el.dataset.k = key;
+          el.setAttribute("tabindex", "0");
+          el.setAttribute("role", "button");
+          el.setAttribute("aria-label", key);
+        }
+
+        let html = "";
+        top.forEach(([x, y], i) => {
+          const [u, v] = top[(i + 1) % 4];
+          if (u >= x) return; // sisi belakang tidak terlihat
+          html += `<polygon class="${v < y ? "l" : "r"}" points="${x},${y} ${u},${v} ${u},${v + h} ${x},${y + h}"/>`;
+          for (let d = 9; d < h; d += 9) {
+            html += `<line x1="${x}" y1="${y + d}" x2="${u}" y2="${v + d}"/>`;
+          }
+        });
+
+        el.innerHTML = html + `<polygon class="t" points="${top.join(" ")}"/>`;
+        city.appendChild(el);
+        const anchor = [0, 1].map((j) => top.reduce((t, p) => t + p[j], 0) / 4);
+
+        return { key, el, anchor };
+      });
+
+      let label = null;
+      const INFO = {
+        Katalog: [-49, "Jelajahi semua", "aksesori komputer."],
+        Mouse: [-58, "Ringan, nirkabel,", "atau ergonomis."],
+        Headset: [32, "Dengar langkah lawan", "dan suara tim."],
+        Mousepad: [-17, "Alas luas dan halus", "untuk meja kalian."],
+      };
+
+      // tampilkan label hanya untuk balok yang sedang di-hover/fokus
+      function show(g) {
+        const list = blocks
+          .filter((o) => o.el === g)
+          .map((o) => ({
+            k: o.key,
+            ax: o.anchor[0],
+            ay: o.anchor[1] - (o.el.classList.contains("on") ? 8 : 0),
+          }))
+          .sort((a, b) => a.ay - b.ay);
+
+        const next = { kiri: 90, kanan: 90 };
+        let html = "";
+
+        for (const { k, ax, ay } of list) {
+          const left = ax < CX;
+          const side = left ? "kiri" : "kanan";
+          const x = left ? 185 : 710;
+          const y = Math.max(next[side], ay - 50);
+          const ly = y + 59;
+          const [, t1, t2] = INFO[k];
+          next[side] = y + 85;
+
+          html +=
+            `<g text-anchor="${left ? "end" : "start"}">` +
+            `<text class="h" x="${x}" y="${y}">${k}</text>` +
+            `<text x="${x}" y="${y + 22}">${t1}</text>` +
+            `<text x="${x}" y="${y + 40}">${t2}</text>` +
+            `<path pathLength="1" data-x="${x}" data-y="${ly}" data-ax="${ax}" data-ay="${ay}" data-s="${left ? -1 : 1}"/>` +
+            `<circle cx="${ax}" cy="${ay}" r="3"/>` +
+            `</g>`;
+        }
+
+        label = document.createElementNS(NS, "g");
+        label.setAttribute("class", "lb");
+        label.innerHTML = html;
+        city.appendChild(label);
+
+        // panjang garis bawah mengikuti baris teks terpanjang
+        for (const g of label.children) {
+          const w = Math.max(
+            ...[...g.querySelectorAll("text")].map((t) =>
+              t.getComputedTextLength(),
+            ),
+          );
+          const p = g.querySelector("path");
+          const { x, y, ax, ay, s } = p.dataset;
+          p.setAttribute("d", `M${ax} ${ay}L${x} ${y}h${s * w}`);
+        }
+      }
+
+      function clear() {
+        if (label) {
+          const lama = label;
+          label = null;
+          lama.classList.add("out");
+          setTimeout(() => lama.remove(), 250);
+        }
+        city.querySelectorAll(".on").forEach((x) => x.classList.remove("on"));
+      }
+
+      let ac;
+
+      function beep(f) {
+        ac = ac || new AudioContext();
+        const o = ac.createOscillator();
+        const g = ac.createGain();
+        const t = ac.currentTime;
+
+        o.frequency.setValueAtTime(f, t);
+        o.frequency.exponentialRampToValueAtTime(f * 1.6, t + 0.12);
+        g.gain.setValueAtTime(0.15, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+
+        o.connect(g).connect(ac.destination);
+        o.start();
+        o.stop(t + 0.2);
+      }
+
+      const hit = (e) => e.target.closest(".b");
+
+      function enter(g) {
+        if (g.classList.contains("on")) return;
+        clear();
+        g.classList.add("on");
+        show(g);
+      }
+
+      for (const ev of ["pointerover", "focusin"]) {
+        city.addEventListener(ev, (e) => {
+          const g = hit(e);
+          if (g) enter(g);
+        });
+      }
+
+      for (const ev of ["pointerout", "focusout"]) {
+        city.addEventListener(ev, (e) => {
+          const g = hit(e);
+          if (g && !g.contains(e.relatedTarget)) clear();
+        });
+      }
+
+      function go(k) {
+        beep(330);
+        if (LINK[k]) window.location.assign(LINK[k]);
+      }
+
+      city.addEventListener("click", (e) => {
+        const g = hit(e);
+        if (g) go(g.dataset.k);
+      });
+
+      city.addEventListener("keydown", (e) => {
+        const g = hit(e);
+        if (g && (e.key === "Enter" || e.key === " ")) {
+          e.preventDefault();
+          go(g.dataset.k);
+        }
+      });
+    </script>
+  </body>
+</html>
